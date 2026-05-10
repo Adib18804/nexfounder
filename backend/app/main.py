@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.api import api_router
@@ -8,7 +9,7 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_STR}/openapi.json"
 )
 
-# Set all CORS enabled origins
+# CORS (Vercel frontend support)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,8 +18,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include API routes
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+# Root endpoint
 @app.get("/")
 def root():
     return {"message": f"Welcome to {settings.PROJECT_NAME} API"}
+
+# HEALTH CHECK (IMPORTANT FOR RENDER)
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+# Optional: log port (debugging deploy issues)
+PORT = os.getenv("PORT", "8000")
+print(f"Starting server on port: {PORT}")
